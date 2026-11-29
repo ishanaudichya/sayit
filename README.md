@@ -2,9 +2,9 @@
 
 **An open-source voice keyboard for macOS.** Hold **Fn**, speak, and release. SaeIt puts your words at the cursor in a search, prompt, message, or document.
 
-[Download the macOS preview](https://github.com/ishanaudichya/sayit/releases/tag/v0.4.0-beta.1) · [Build from source](#build-from-source)
+[**Visit the website and try the demo**](https://getsaeit.vercel.app/) · [Download the macOS preview](https://github.com/ishanaudichya/sayit/releases/tag/v0.4.0-beta.1) · [Build from source](#build-from-source)
 
-![saeit — On-device dictation for macOS](site/social-preview.jpg)
+[![saeit — On-device dictation for macOS](site/social-preview.jpg)](https://getsaeit.vercel.app/)
 
 ## What it does
 
