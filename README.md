@@ -2,7 +2,7 @@
 
 **An open-source voice keyboard for macOS.** Hold **Fn**, speak, and release. SaeIt puts your words at the cursor in a search, prompt, message, or document.
 
-[**Visit the website and try the demo**](https://getsaeit.vercel.app/) · [Download the macOS preview](https://github.com/ishanaudichya/saeit/releases/tag/v0.4.0-beta.1) · [Build from source](#build-from-source)
+[**Visit the website and try the demo**](https://getsaeit.vercel.app/) · [Download for Mac](https://github.com/ishanaudichya/saeit/releases/latest) · [Build from source](#build-from-source)
 
 [![saeit — On-device dictation for macOS](site/social-preview.jpg)](https://getsaeit.vercel.app/)
 
@@ -17,9 +17,9 @@ Recognition runs on your Mac after macOS installs the speech model for your lang
 
 ## Install and try it
 
-The current preview is **0.4.0 beta 1**. SaeIt requires **macOS 26 or later** on **Apple silicon**.
+SaeIt requires **macOS 26 or later** on **Apple silicon**.
 
-1. Download the [preview ZIP](https://github.com/ishanaudichya/saeit/releases/tag/v0.4.0-beta.1), unzip it, and move **SaeIt.app** to **Applications**. This preview is ad-hoc signed and comes without Apple notarization.
+1. Download the macOS ZIP from the [latest release](https://github.com/ishanaudichya/saeit/releases/latest), unzip it, and move **SaeIt.app** to **Applications**. The release notes list signing details for that build.
 2. Open SaeIt and choose **Allow Microphone** in setup. When the speech model is ready, try a first dictation in the practice field.
 3. For dictation in other apps, follow the setup path for your macOS version.
 
