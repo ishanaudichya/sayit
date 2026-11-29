@@ -1,7 +1,7 @@
 import AVFoundation
 import AppKit
 
-/// Plays SayIt's synthesized UI sounds (see scripts/make_sounds.swift) and
+/// Plays SaeIt's synthesized UI sounds (see scripts/make_sounds.swift) and
 /// trackpad haptics. Everything is preloaded at startup so the Fn-down flick
 /// has zero perceptible latency.
 @MainActor
@@ -17,7 +17,7 @@ final class SoundPlayer {
     private init() {
         for effect in Effect.allCases {
             guard let url = Bundle.main.url(forResource: effect.rawValue, withExtension: "wav") else {
-                NSLog("SayIt: missing sound asset \(effect.rawValue).wav")
+                NSLog("SaeIt: missing sound asset \(effect.rawValue).wav")
                 continue
             }
             if let player = try? AVAudioPlayer(contentsOf: url) {

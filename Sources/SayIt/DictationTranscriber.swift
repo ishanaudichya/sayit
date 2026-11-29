@@ -17,31 +17,16 @@ final class DictationTranscriber: @unchecked Sendable {
     private var volatileText = ""
     private var pendingBuffers: [AVAudioPCMBuffer] = []
 
-    /// Kick off the (one-time) model download at app launch so the first
-    /// dictation never waits on it.
-    static func preloadAssets() async {
-        do {
-            let transcriber = SpeechTranscriber(
-                locale: Locale.current,
-                transcriptionOptions: [],
-                reportingOptions: [.volatileResults],
-                attributeOptions: []
-            )
-            if let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
-                try await request.downloadAndInstall()
-            }
-        } catch {
-            NSLog("SayIt: speech asset preload failed: \(error)")
-        }
+    /// Prepares the language macOS would use for speech recognition on this Mac.
+    static func prepareAssets() async throws -> Locale {
+        let (transcriber, locale) = try await makeTranscriber()
+        try await installAssets(for: transcriber)
+        return locale
     }
 
-    func start(onUpdate: @escaping @Sendable (String) -> Void) async throws {
-        let locale = Locale.current
-        let supported = await SpeechTranscriber.supportedLocales
-        guard supported.contains(where: {
-            $0.identifier(.bcp47) == locale.identifier(.bcp47)
-        }) else {
-            throw SayItError.localeUnsupported
+    private static func makeTranscriber() async throws -> (SpeechTranscriber, Locale) {
+        guard let locale = await SpeechTranscriber.supportedLocale(equivalentTo: .current) else {
+            throw SaeItError.localeUnsupported
         }
 
         let transcriber = SpeechTranscriber(
@@ -50,11 +35,19 @@ final class DictationTranscriber: @unchecked Sendable {
             reportingOptions: [.volatileResults],
             attributeOptions: []
         )
-        self.transcriber = transcriber
+        return (transcriber, locale)
+    }
 
+    private static func installAssets(for transcriber: SpeechTranscriber) async throws {
         if let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
             try await request.downloadAndInstall()
         }
+    }
+
+    func start(onUpdate: @escaping @Sendable (String) -> Void) async throws {
+        let (transcriber, _) = try await Self.makeTranscriber()
+        self.transcriber = transcriber
+        try await Self.installAssets(for: transcriber)
 
         let analyzer = SpeechAnalyzer(modules: [transcriber])
         self.analyzer = analyzer
@@ -81,7 +74,7 @@ final class DictationTranscriber: @unchecked Sendable {
                     onUpdate(current)
                 }
             } catch {
-                NSLog("SayIt: transcription results stream ended: \(error)")
+                NSLog("SaeIt: transcription results stream ended: \(error)")
             }
         }
 
@@ -149,12 +142,12 @@ final class BufferConverter {
             converter = AVAudioConverter(from: buffer.format, to: format)
         }
         guard let converter else {
-            throw NSError(domain: "SayIt", code: 1, userInfo: [NSLocalizedDescriptionKey: "Audio conversion unavailable"])
+            throw NSError(domain: "SaeIt", code: 1, userInfo: [NSLocalizedDescriptionKey: "Audio conversion unavailable"])
         }
         let ratio = format.sampleRate / buffer.format.sampleRate
         let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio) + 16
         guard let output = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity) else {
-            throw NSError(domain: "SayIt", code: 2, userInfo: [NSLocalizedDescriptionKey: "Couldn't allocate audio buffer"])
+            throw NSError(domain: "SaeIt", code: 2, userInfo: [NSLocalizedDescriptionKey: "Couldn't allocate audio buffer"])
         }
         var consumed = false
         var conversionError: NSError?

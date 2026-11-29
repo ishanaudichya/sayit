@@ -9,6 +9,7 @@ import FoundationModels
 @MainActor
 final class SmartFormatter {
     static let shared = SmartFormatter()
+    nonisolated static let defaultEnabled = false
 
     private static let instructions = """
     You are a dictation cleanup engine. You receive raw speech-to-text \

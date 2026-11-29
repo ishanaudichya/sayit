@@ -4,24 +4,33 @@ import AVFoundation
 final class AudioEngineController {
     var onLevel: ((Float) -> Void)?
 
-    private let engine = AVAudioEngine()
+    private lazy var engine = AVAudioEngine()
     private var isRunning = false
     private var smoothedLevel: Float = 0
     private var lastPublishedLevel: Float = -1
 
     func start(onBuffer: @escaping (AVAudioPCMBuffer) -> Void) throws {
         guard !isRunning else { return }
+        guard AVCaptureDevice.authorizationStatus(for: .audio) == .authorized else {
+            throw SaeItError.microphonePermissionRequired
+        }
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
         guard format.channelCount > 0, format.sampleRate > 0 else {
-            throw SayItError.noMicrophone
+            throw SaeItError.noMicrophone
         }
         input.installTap(onBus: 0, bufferSize: 2048, format: format) { [weak self] buffer, _ in
             onBuffer(buffer)
             self?.publishLevel(from: buffer)
         }
         engine.prepare()
-        try engine.start()
+        do {
+            try engine.start()
+        } catch {
+            input.removeTap(onBus: 0)
+            engine.reset()
+            throw error
+        }
         isRunning = true
     }
 
@@ -56,12 +65,14 @@ final class AudioEngineController {
     }
 }
 
-enum SayItError: LocalizedError {
+enum SaeItError: LocalizedError {
+    case microphonePermissionRequired
     case noMicrophone
     case localeUnsupported
 
     var errorDescription: String? {
         switch self {
+        case .microphonePermissionRequired: return "Allow Microphone in System Settings"
         case .noMicrophone: return "No microphone available"
         case .localeUnsupported: return "This language isn't supported for on-device dictation yet"
         }

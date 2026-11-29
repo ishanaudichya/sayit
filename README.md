@@ -1,54 +1,68 @@
-# SayIt
+# SaeIt
 
-Hold **Fn**, speak, release — your words land at the cursor in whatever app you're using. A Wispr Flow-style dictation app for macOS, fully on-device.
+**An open-source voice keyboard for macOS.** Hold **Fn**, speak, and release. SaeIt puts your words at the cursor in a search, prompt, message, or document.
 
-## Install (no build needed)
+[Download the macOS preview](https://github.com/ishanaudichya/sayit/releases/tag/v0.4.0-beta.1) · [Build from source](#build-from-source)
 
-Grab the latest `SayIt-*.zip` from [Releases](../../releases), unzip, drag **SayIt.app** into `/Applications`, and launch. macOS will flag the unsigned download once — approve it in **System Settings → Privacy & Security → Open Anyway** (or run `xattr -dr com.apple.quarantine /Applications/SayIt.app`). Requires macOS 26+ on Apple Silicon.
+![saeit — On-device dictation for macOS](site/social-preview.jpg)
 
-- **STT:** Apple's `SpeechAnalyzer` / `SpeechTranscriber` (macOS 26+) — the engine behind system dictation. Streams partial results *while you hold the key*, so text appears almost instantly on release.
-- **Smart formatting:** Apple's on-device Foundation Model (requires Apple Intelligence) removes filler words, applies self-corrections ("at 3 — no wait, 4"), and honors "new line"/"new paragraph". Cleanup runs inside a strict time budget (≤2.5s, usually far less); the raw transcript pastes if the model is slow. Toggleable in Settings.
-- **Insertion:** clipboard swap + synthesized ⌘V (previous clipboard is restored).
-- **UI:** menu bar agent + a floating non-activating black pill with a live waveform. Close the window anytime — dictation keeps working.
+## What it does
 
-## Requirements
+- **Dictate in place.** Press and hold Fn in a text field. Press Esc to cancel the recording.
+- **Use your own vocabulary.** Add preferred spellings or expand spoken shortcuts into phrases.
+- **Review recent dictations.** History stays on your Mac and shows the original transcript alongside any cleaned text.
+- **Choose how much to edit.** Direct dictation is the default. Optional smart formatting uses Apple Intelligence for filler removal, self-corrections, and punctuation.
 
-- macOS 26 (Tahoe) or later, Apple Silicon
-- Xcode 26+
-- [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`)
+Recognition runs on your Mac after macOS installs the speech model for your language. SaeIt requires no account or subscription.
 
-## Build & run
+## Install and try it
+
+SaeIt requires **macOS 26 or later** on **Apple silicon**.
+
+1. Download the [preview ZIP](https://github.com/ishanaudichya/sayit/releases/tag/v0.4.0-beta.1), unzip it, and move **SaeIt.app** to **Applications**. This preview is ad-hoc signed and comes without Apple notarization.
+2. Open SaeIt and choose **Allow Microphone** in setup. When the speech model is ready, try a first dictation in the practice field.
+3. For dictation in other apps, follow the setup path for your macOS version.
+
+| macOS | Cross-app setup |
+| --- | --- |
+| 27.3 and later | In **Privacy & Security → System & App Protection Override**, add SaeIt and select **Choose Apps** for your destinations. Leave the full override off. Live cross-app verification with this permission model is pending. |
+| Earlier versions | Enable SaeIt under **Privacy & Security → Accessibility**. Use **+** if the installed app is missing. |
+
+If macOS intercepts Fn, set **Press 🌐 key to** to **Do Nothing** in **System Settings → Keyboard**.
+
+## Build from source
+
+Use **Xcode 26 or later** and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```sh
 xcodegen generate
-xcodebuild -project SayIt.xcodeproj -scheme SayIt -configuration Debug -derivedDataPath build build
-open build/Build/Products/Debug/SayIt.app
+xcodebuild -project SaeIt.xcodeproj -scheme SaeIt -configuration Debug -derivedDataPath build build
+open build/Build/Products/Debug/SaeIt.app
 ```
 
-Or open `SayIt.xcodeproj` in Xcode and hit Run.
+An ad-hoc-signed rebuild may need permission approval again. Open **Settings → Run setup again** to revisit the walkthrough.
 
-## First-run setup (the app walks you through this)
+## How it works
 
-1. **Microphone** — allow when prompted.
-2. **Accessibility** — System Settings → Privacy & Security → Accessibility → enable SayIt. Needed to detect the Fn key globally and to type text for you.
-3. **Free up the Fn key** — System Settings → Keyboard → “Press 🌐 key to” → **Do Nothing**, so macOS's own dictation/emoji picker doesn't fight SayIt.
+| Layer | Implementation |
+| --- | --- |
+| macOS UI | SwiftUI and Liquid Glass for onboarding, history, dictionary, and settings. AppKit hosts the menu bar agent and non-activating recording overlay. |
+| Audio and recognition | `AVAudioEngine` streams microphone buffers to Apple’s on-device `SpeechAnalyzer`. |
+| Text processing | Deterministic dictionary replacements and optional on-device cleanup through `FoundationModels`. |
+| Insertion and storage | SaeIt targets the field that had focus when recording began. History and dictionary entries are stored locally. |
 
-Then click into any text field, hold **Fn**, talk, release.
+App source lives in [`Sources/SayIt/`](Sources/SayIt/). The [roadmap](docs/roadmap.md) covers the remaining release checks.
 
-## Design system — "Ink & Citron"
+## Marketing site
 
-Adaptive light + dark: warm paper surfaces in light mode, warm ink in dark, bone/ink type, hairline strokes, and a single signal color (citron; olive as its text-accent in light) reserved for voice and primary action. Appearance is switchable in Settings (System / Light / Dark). Tokens and components live in `Sources/SayIt/DesignSystem/` (`Theme.swift`, `Components.swift`).
+The [site source](site/) is plain HTML, CSS, and JavaScript. Its interactive demo lets you try sample dictation in Chat, Email, and Prompt without a microphone.
 
-The app is a proper shell: **Home** (stats, recent dictations), **History** (searchable, copy/delete), **Dictionary** (spelling preferences + text replacements, wired into the dictation pipeline), **Try it** (scratchpad + demo phrases), and **Settings** — with spring-animated navigation throughout.
+```sh
+python3 -m http.server 4173 --bind 127.0.0.1 --directory site
+```
 
-- **Sound design**: SayIt's UI sounds are synthesized from scratch — pitch-swept "flicks" for Fn down/up, a two-note blip on insert, a low knock on error. Regenerate with `swift scripts/make_sounds.swift`.
-- **App icon**: generated by `swift scripts/make_icon.swift` (citron wave mark on ink).
-- **Haptics**: trackpad taps on press/release (toggleable, like sounds, in Settings).
-- **Onboarding**: five-step first-run flow with live permission detection; re-run it anytime from Settings → "Run setup again".
+Open `http://127.0.0.1:4173` to preview it. Add `?still` to view the settled scroll scenes.
 
-## Dev notes
+## License
 
-- The project is ad-hoc signed (`CODE_SIGN_IDENTITY=-`). macOS ties Accessibility permission to the binary's signature, so **after each rebuild you may need to re-toggle SayIt in the Accessibility list**. Signing with a real Apple Development certificate (set your team in Xcode) makes the grant stick.
-- Not sandboxed by design — synthetic keystrokes and global event monitors are incompatible with the App Store sandbox. Distribution will be notarized direct download.
-- **Releasing**: `scripts/release.sh 0.3.0` — builds Release locally (no CI minutes), signs (Developer ID if present, else ad-hoc), zips, commits the version bump, tags `v0.3.0`, pushes, and publishes a GitHub Release with install notes. With an Apple Developer account ($99/yr), the script picks up your Developer ID automatically; add notarization (commented inside) for a warning-free install experience.
-- Roadmap: punctuation style settings → per-app tone profiles → raw-vs-cleaned diff view in History.
+[MIT](LICENSE)

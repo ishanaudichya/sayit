@@ -1,9 +1,12 @@
+import Combine
 import SwiftUI
 
 /// The app window. Runs onboarding on first launch, then becomes the full
-/// app shell. Closing it never stops SayIt — the menu bar agent keeps going.
+/// app shell. Closing it never stops SaeIt — the menu bar agent keeps going.
 struct MainWindowView: View {
+    @Environment(AppController.self) private var app
     @AppStorage("onboardingComplete") private var onboardingComplete = false
+    private let permissionsPoll = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
         ZStack {
@@ -21,6 +24,8 @@ struct MainWindowView: View {
         .animation(Theme.spring, value: onboardingComplete)
         .background(Theme.ground)
         .containerBackground(Theme.ground, for: .window)
+        .onAppear(perform: app.refreshPermissions)
+        .onReceive(permissionsPoll) { _ in app.refreshPermissions() }
     }
 }
 
@@ -28,8 +33,7 @@ struct MainWindowView: View {
 
 struct AppShell: View {
     @Environment(AppController.self) private var app
-    @State private var page: Page = .home
-    @Namespace private var selectionNamespace
+    @State private var selection: Page? = .home
 
     enum Page: String, CaseIterable, Identifiable {
         case home, history, dictionary, tryIt, settings
@@ -38,56 +42,54 @@ struct AppShell: View {
 
         var title: String {
             switch self {
-            case .home: return "Home"
-            case .history: return "History"
-            case .dictionary: return "Dictionary"
-            case .tryIt: return "Try it"
-            case .settings: return "Settings"
+            case .home: "Dictation"
+            case .history: "History"
+            case .dictionary: "Dictionary"
+            case .tryIt: "Try it"
+            case .settings: "Settings"
             }
         }
 
         var icon: String {
             switch self {
-            case .home: return "waveform"
-            case .history: return "clock.arrow.circlepath"
-            case .dictionary: return "character.book.closed.fill"
-            case .tryIt: return "hand.tap.fill"
-            case .settings: return "gearshape.fill"
+            case .home: "waveform"
+            case .history: "clock"
+            case .dictionary: "character.book.closed"
+            case .tryIt: "text.cursor"
+            case .settings: "gearshape"
             }
         }
     }
 
-    private let poll = Timer.publish(every: 1.5, on: .main, in: .common).autoconnect()
-
     var body: some View {
-        HStack(spacing: 0) {
-            sidebar
-            Rectangle()
-                .fill(Theme.hairline)
-                .frame(width: 1)
-            ZStack {
-                content
-                    .id(page)
-                    .transition(.opacity.combined(with: .offset(y: 10)))
+        NavigationSplitView {
+            List(Page.allCases, selection: $selection) { item in
+                Label(item.title, systemImage: item.icon)
+                    .tag(item)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .animation(Theme.spring, value: page)
-        }
-        .background(Theme.ground)
-        .onAppear { app.permissions.refresh() }
-        .onReceive(poll) { _ in
-            let hadAccessibility = app.permissions.accessibilityGranted
-            app.permissions.refresh()
-            if !hadAccessibility && app.permissions.accessibilityGranted {
-                app.restartHotkey()
+            .listStyle(.sidebar)
+            .safeAreaInset(edge: .top, alignment: .leading) {
+                Wordmark(size: 16)
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 8)
             }
+            .safeAreaInset(edge: .bottom, alignment: .leading) {
+                StatusChip(label: statusLabel, color: statusColor)
+                    .padding(10)
+            }
+            .navigationSplitViewColumnWidth(min: 168, ideal: 190, max: 230)
+        } detail: {
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Theme.ground)
         }
+        .navigationSplitViewStyle(.balanced)
     }
 
     @ViewBuilder
     private var content: some View {
-        switch page {
-        case .home: HomeView(page: $page)
+        switch selection ?? .home {
+        case .home: HomeView(openPage: { selection = $0 })
         case .history: HistoryView()
         case .dictionary: DictionaryView()
         case .tryIt: TryItView()
@@ -95,181 +97,156 @@ struct AppShell: View {
         }
     }
 
-    private var sidebar: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Wordmark(size: 16)
-                .padding(.horizontal, 12)
-                .padding(.top, 40) // clears the traffic lights
-                .padding(.bottom, 14)
-
-            ForEach(Page.allCases) { item in
-                SidebarItem(page: item, selection: $page, namespace: selectionNamespace)
-            }
-
-            Spacer()
-
-            HStack(spacing: 6) {
-                Circle()
-                    .fill(statusColor)
-                    .frame(width: 6, height: 6)
-                Text(statusLabel)
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(Theme.textDim)
-                Spacer()
-            }
-            .padding(.horizontal, 12)
-            .padding(.bottom, 14)
-        }
-        .padding(.horizontal, 8)
-        .frame(width: 184)
-    }
-
     private var statusLabel: String {
         switch app.status {
-        case .idle: return app.permissions.allGranted ? "Ready" : "Setup needed"
+        case .idle:
+            guard app.permissions.canArmShortcut else { return "Setup needed" }
+            switch app.speechAssets {
+            case .preparing: return "Preparing speech"
+            case .ready: return "Ready to dictate"
+            case .failed: return "Speech setup needed"
+            }
         case .recording: return "Listening"
         case .finishing: return "Finishing"
         case .inserted: return "Inserted"
-        case .error: return "Error"
+        case .error: return "Dictation paused"
         }
     }
 
     private var statusColor: Color {
-        switch app.status {
-        case .idle: return app.permissions.allGranted ? Theme.accent : Theme.coral
-        case .recording, .inserted: return Theme.accent
-        case .finishing: return Theme.textFaint
-        case .error: return Theme.coral
-        }
+        if case .error = app.status { return Theme.coral }
+        return app.permissions.canArmShortcut ? Theme.accent : Theme.textFaint
     }
-}
 
-private struct SidebarItem: View {
-    let page: AppShell.Page
-    @Binding var selection: AppShell.Page
-    var namespace: Namespace.ID
-    @State private var hovering = false
-
-    var body: some View {
-        Button {
-            withAnimation(Theme.spring) { selection = page }
-        } label: {
-            HStack(spacing: 9) {
-                Image(systemName: page.icon)
-                    .font(.system(size: 12.5, weight: .medium))
-                    .frame(width: 18)
-                    .foregroundStyle(selection == page ? Theme.accent : Theme.textDim)
-                Text(page.title)
-                    .font(.system(size: 12.5, weight: selection == page ? .semibold : .medium))
-                    .foregroundStyle(selection == page ? Theme.text : Theme.textDim)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 7)
-            .background {
-                if selection == page {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(Theme.fillSoft)
-                        .matchedGeometryEffect(id: "sidebar.selection", in: namespace)
-                } else if hovering {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(Theme.fillFaint)
-                }
-            }
-            .contentShape(RoundedRectangle(cornerRadius: 8))
-        }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-    }
 }
 
 // MARK: - Home
 
 private struct HomeView: View {
     @Environment(AppController.self) private var app
-    @Binding var page: AppShell.Page
+    var openPage: (AppShell.Page) -> Void
+    @AppStorage("smartFormattingEnabled") private var smartFormatting = SmartFormatter.defaultEnabled
+    @AppStorage("onboardingComplete") private var onboardingComplete = false
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(greeting)
-                        .font(Theme.display(24))
-                        .tracking(-0.6)
+            VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("Dictation")
+                        .font(Theme.display(35))
+                        .tracking(-1.4)
                         .foregroundStyle(Theme.text)
-                    Text("Hold fn anywhere you can type — release and it's written.")
-                        .font(Theme.body(12.5))
+                    Text("Voice input at your cursor, across apps.")
+                        .font(Theme.body(14))
                         .foregroundStyle(Theme.textDim)
                 }
-                .padding(.top, 8)
+                captureStation
 
-                hero
-
-                HStack(spacing: 12) {
-                    StatTile(value: Store.shared.lifetimeWords, label: "words dictated")
-                    StatTile(value: Store.shared.lifetimeDictations, label: "dictations")
-                    StatTile(value: Store.shared.averageWPM, label: "avg words/min")
-                }
-
-                if !app.permissions.allGranted || !app.permissions.fnKeyConfigured {
+                if !app.permissions.canArmShortcut || speechNeedsAttention {
                     healthStrip
                 }
 
                 recent
             }
-            .padding(22)
+            .padding(28)
+            .frame(maxWidth: 760)
+            .frame(maxWidth: .infinity)
         }
     }
 
-    private var greeting: String {
-        switch Calendar.current.component(.hour, from: Date()) {
-        case 5..<12: return "Good morning."
-        case 12..<18: return "Good afternoon."
-        default: return "Good evening."
-        }
-    }
+    private var captureStation: some View {
+        GlassEffectContainer(spacing: 15) {
+            VStack(alignment: .leading, spacing: 26) {
+                HStack(spacing: 16) {
+                    KeyCap(size: 56)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(captureTitle)
+                            .font(.system(size: 23, weight: .semibold))
+                        Text("Release Fn to insert what you said.")
+                            .font(Theme.body(13))
+                            .foregroundStyle(.white.opacity(0.76))
+                    }
+                    Spacer(minLength: 4)
+                    InputMeter(active: app.status == .recording)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                        .glassEffect(.regular, in: .capsule)
+                }
 
-    private var hero: some View {
-        HStack(spacing: 18) {
-            KeyCap(size: 52)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(app.status == .recording ? "Listening…" : "Hold fn. Start talking.")
-                    .font(Theme.title(16))
-                    .foregroundStyle(Theme.text)
-                    .contentTransition(.opacity)
-                Text(app.status == .recording
-                     ? "Release the key when you're done."
-                     : "Works in every app — mail, notes, chat, code.")
-                    .font(Theme.body(12))
-                    .foregroundStyle(Theme.textDim)
+                HStack {
+                    Label(smartFormatting && SmartFormatter.shared.isAvailable ? "Smart formatting" : "Direct dictation",
+                          systemImage: "keyboard")
+                        .font(Theme.mono(11, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.83))
+                    Spacer()
+                    if PermissionsModel.usesScopedAppAccess {
+                        Button("Choose Apps") { app.permissions.openAppControlSettings() }
+                            .buttonStyle(.glass)
+                    }
+                    Button(app.permissions.canArmShortcut && !speechNeedsAttention ? "Try dictation" : "Open setup") {
+                        if app.permissions.canArmShortcut && !speechNeedsAttention {
+                            openPage(.tryIt)
+                        } else {
+                            onboardingComplete = false
+                        }
+                    }
+                        .buttonStyle(.glassProminent)
+                        .tint(Color(red: 0.73, green: 0.77, blue: 1.0))
+                }
             }
-            Spacer()
-            WaveMark(height: 26, animated: app.status == .recording)
+            .foregroundStyle(.white)
+            .padding(16)
+            .glassEffect(.regular.tint(.white.opacity(0.08)), in: .rect(cornerRadius: 21))
         }
-        .card(padding: 20)
-        .animation(Theme.spring, value: app.status)
+        .padding(14)
+        .background { GlassBackdrop().clipShape(RoundedRectangle(cornerRadius: 27)) }
+        .environment(\.colorScheme, .dark)
+    }
+
+    private var speechNeedsAttention: Bool {
+        if case .ready = app.speechAssets { return false }
+        return true
+    }
+
+    private var captureTitle: String {
+        switch app.status {
+        case .recording: return "Listening"
+        case .finishing: return "Preparing text"
+        case .inserted: return "Inserted at cursor"
+        case .error: return "Hold Fn to try again"
+        case .idle: return "Hold Fn to speak"
+        }
     }
 
     private var healthStrip: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Needs attention", systemImage: "exclamationmark.triangle.fill")
+            Label("Finish setup", systemImage: "checklist")
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(Theme.coral)
+                .foregroundStyle(Theme.text)
             if !app.permissions.microphoneGranted {
-                healthRow("Microphone access", "Allow") {
-                    app.permissions.requestMicrophone()
+                if let actionTitle = app.permissions.microphoneActionTitle {
+                    healthRow("Microphone access", actionTitle) { app.permissions.requestMicrophone() }
+                } else {
+                    Text(app.permissions.microphoneDetail)
+                        .font(Theme.body(12.5))
+                        .foregroundStyle(Theme.textDim)
                 }
             }
-            if !app.permissions.accessibilityGranted {
+            if !PermissionsModel.usesScopedAppAccess && !app.permissions.accessibilityGranted {
                 healthRow("Accessibility access", "Open Settings") {
-                    app.permissions.promptAccessibility()
-                    app.permissions.openAccessibilitySettings()
+                    app.permissions.openAppControlSettings()
                 }
             }
-            if !app.permissions.fnKeyConfigured {
-                healthRow("Set “Press 🌐 key to” → Do Nothing", "Open Keyboard") {
-                    app.permissions.openKeyboardSettings()
-                }
+            switch app.speechAssets {
+            case .ready: EmptyView()
+            case .preparing:
+                Text("Preparing the speech model")
+                    .font(Theme.body(12.5))
+                    .foregroundStyle(Theme.textDim)
+            case .failed(let message):
+                healthRow(message, "Retry") { app.prepareSpeechAssets() }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -283,7 +260,7 @@ private struct HomeView: View {
                 .foregroundStyle(Theme.text)
             Spacer()
             Button(actionTitle, action: action)
-                .buttonStyle(GhostButtonStyle())
+                .buttonStyle(.glass)
         }
     }
 
@@ -293,15 +270,14 @@ private struct HomeView: View {
                 SectionHeader(title: "Recent")
                 Spacer()
                 if !Store.shared.records.isEmpty {
-                    Button("See all →") {
-                        withAnimation(Theme.spring) { page = .history }
+                    Button("Open history") {
+                        openPage(.history)
                     }
                     .buttonStyle(LinkButtonStyle())
                 }
             }
             if Store.shared.records.isEmpty {
                 HStack(spacing: 10) {
-                    WaveMark(height: 16, color: Theme.textFaint)
                     Text("Your dictations will appear here.")
                         .font(Theme.body(12))
                         .foregroundStyle(Theme.textFaint)
@@ -324,26 +300,6 @@ private struct HomeView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card(padding: 16)
-    }
-}
-
-private struct StatTile: View {
-    var value: Int
-    var label: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text("\(value)")
-                .font(Theme.mono(21))
-                .foregroundStyle(Theme.accent)
-                .contentTransition(.numericText())
-                .animation(Theme.spring, value: value)
-            Text(label)
-                .font(.system(size: 11))
-                .foregroundStyle(Theme.textDim)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .card(padding: 14)
+        .padding(.horizontal, 2)
     }
 }

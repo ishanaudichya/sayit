@@ -1,39 +1,32 @@
 import AppKit
 import SwiftUI
 
-/// SayIt design system — "Ink & Citron", adaptive.
-///
-/// Two grounds, one signal: warm paper in light mode, warm ink in dark, and
-/// citron reserved for voice and primary action in both. Tokens are dynamic
-/// NSColors, so every view follows the app's appearance automatically.
+/// The palette follows the app’s appearance.
+/// Periwinkle highlights listening and primary actions.
 enum Theme {
     // MARK: Surfaces
 
     /// Window ground.
-    static let ground = dynamic(light: (0.965, 0.957, 0.937), dark: (0.067, 0.067, 0.075))
+    static let ground = dynamic(light: (0.940, 0.949, 0.975), dark: (0.052, 0.059, 0.085))
     /// Cards and raised surfaces.
-    static let raised = dynamic(light: (1.0, 1.0, 1.0), dark: (0.104, 0.104, 0.116))
+    static let raised = dynamic(light: (0.987, 0.990, 1.0), dark: (0.091, 0.101, 0.147))
     /// Wells: text fields, insets.
-    static let sunken = dynamic(light: (0.922, 0.912, 0.886), dark: (0.042, 0.042, 0.048))
+    static let sunken = dynamic(light: (0.900, 0.915, 0.958), dark: (0.062, 0.070, 0.107))
 
     // MARK: Content
 
     /// Primary text.
-    static let text = dynamic(light: (0.106, 0.106, 0.122), dark: (0.949, 0.937, 0.910))
+    static let text = dynamic(light: (0.094, 0.112, 0.176), dark: (0.952, 0.957, 0.985))
     /// Secondary text.
-    static var textDim: Color { text.opacity(0.58) }
+    static var textDim: Color { text.opacity(0.68) }
     /// Tertiary text / hints.
-    static var textFaint: Color { text.opacity(0.34) }
+    static var textFaint: Color { text.opacity(0.57) }
 
     // MARK: Signal
 
-    /// Accent for text and icons — olive in light (citron is too pale on
-    /// paper), citron in dark.
-    static let accent = dynamic(light: (0.369, 0.435, 0.043), dark: (0.816, 0.945, 0.247))
-    /// The brand fill. Constant in both modes; pair with `onCitron` labels.
-    static let citron = Color(red: 0.816, green: 0.945, blue: 0.247)
-    /// Label color on citron fills.
-    static let onCitron = Color(red: 0.09, green: 0.09, blue: 0.05)
+    static let accent = dynamic(light: (0.257, 0.301, 0.668), dark: (0.722, 0.752, 1.0))
+    static let brandFill = accent
+    static let onBrandFill = dynamic(light: (0.988, 0.990, 1.0), dark: (0.082, 0.096, 0.161))
     /// Errors and destructive state.
     static let coral = dynamic(light: (0.82, 0.26, 0.19), dark: (1.0, 0.44, 0.35))
 
@@ -59,7 +52,7 @@ enum Theme {
     // MARK: Type
 
     static func display(_ size: CGFloat) -> Font {
-        .system(size: size, weight: .bold)
+        .system(size: size, weight: .semibold)
     }
     static func title(_ size: CGFloat) -> Font {
         .system(size: size, weight: .semibold)
@@ -81,10 +74,10 @@ enum Theme {
 
     // MARK: Motion
 
-    /// House spring for state changes.
-    static let spring = Animation.spring(response: 0.32, dampingFraction: 0.78)
-    /// Snappier spring for presses and micro-interactions.
-    static let springFast = Animation.spring(response: 0.22, dampingFraction: 0.82)
+    /// Motion for changes between views.
+    static let spring = Animation.smooth(duration: 0.20)
+    /// Motion for control feedback.
+    static let springFast = Animation.smooth(duration: 0.14)
 }
 
 // MARK: - Appearance
@@ -92,6 +85,8 @@ enum Theme {
 /// User-selectable appearance: system, or forced light/dark.
 enum Appearance: String, CaseIterable, Identifiable {
     case system, light, dark
+
+    static let defaultChoice: Self = .dark
 
     var id: String { rawValue }
 
@@ -114,7 +109,7 @@ enum Appearance: String, CaseIterable, Identifiable {
 
     @MainActor
     static func applyStored() {
-        let raw = UserDefaults.standard.string(forKey: "appearance") ?? "system"
-        (Appearance(rawValue: raw) ?? .system).apply()
+        let raw = UserDefaults.standard.string(forKey: "appearance") ?? defaultChoice.rawValue
+        (Appearance(rawValue: raw) ?? defaultChoice).apply()
     }
 }

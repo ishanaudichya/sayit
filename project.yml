@@ -1,33 +1,40 @@
-name: SayIt
+name: SaeIt
 options:
   bundleIdPrefix: dev.ishan
   deploymentTarget:
     macOS: "26.0"
   createIntermediateGroups: true
 targets:
-  SayIt:
+  SaeIt:
     type: application
     platform: macOS
     sources:
       - path: Sources/SayIt
+      - path: site/mark.png
+        buildPhase: resources
     scheme: {}
     info:
       path: Info.plist
       properties:
-        CFBundleDisplayName: SayIt
+        CFBundleDisplayName: SaeIt
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleIconFile: AppIcon
         LSUIElement: true
         NSPrincipalClass: NSApplication
-        NSMicrophoneUsageDescription: "SayIt listens while you hold the Fn key and transcribes your speech entirely on this Mac."
-        NSSpeechRecognitionUsageDescription: "SayIt transcribes your speech on-device. Nothing leaves this Mac."
+        NSMicrophoneUsageDescription: "SaeIt records while you dictate and transcribes speech on this Mac."
     settings:
       base:
-        PRODUCT_NAME: SayIt
+        PRODUCT_NAME: SaeIt
         PRODUCT_BUNDLE_IDENTIFIER: dev.ishan.sayit
-        MARKETING_VERSION: "0.3.0"
-        CURRENT_PROJECT_VERSION: "2"
+        MARKETING_VERSION: "0.4.0"
+        CURRENT_PROJECT_VERSION: "3"
         SWIFT_VERSION: "5.0"
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_IDENTITY: "-"
-        ENABLE_HARDENED_RUNTIME: NO
+        CODE_SIGN_ENTITLEMENTS: Config/SaeIt.entitlements
+        ENABLE_HARDENED_RUNTIME: YES
         ENABLE_APP_SANDBOX: NO
+      configs:
+        Release:
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO

@@ -22,27 +22,27 @@ echo "==> Generating project"
 xcodegen generate >/dev/null
 
 echo "==> Building Release"
-xcodebuild -project SayIt.xcodeproj -scheme SayIt -configuration Release \
-  -derivedDataPath build build 2>&1 | grep -E "error:|BUILD" || true
+xcodebuild -project SaeIt.xcodeproj -scheme SaeIt -configuration Release \
+  -derivedDataPath build -quiet build
 
-APP="build/Build/Products/Release/SayIt.app"
+APP="build/Build/Products/Release/SaeIt.app"
 [[ -d "$APP" ]] || { echo "error: build failed, $APP missing" >&2; exit 1; }
 
 echo "==> Signing"
 if security find-identity -v -p codesigning 2>/dev/null | grep -q "Developer ID Application"; then
   IDENTITY=$(security find-identity -v -p codesigning | grep "Developer ID Application" | head -1 | sed 's/.*"\(.*\)"/\1/')
   echo "    using Developer ID: $IDENTITY"
-  codesign --force --deep --options runtime -s "$IDENTITY" "$APP"
+  codesign --force --options runtime --entitlements Config/SaeIt.entitlements -s "$IDENTITY" "$APP"
   # With a Developer ID you should also notarize:
   #   ditto -c -k --keepParent "$APP" notarize.zip
   #   xcrun notarytool submit notarize.zip --keychain-profile sayit --wait
   #   xcrun stapler staple "$APP"
 else
   echo "    no Developer ID found — ad-hoc signing (users will need to approve the app once)"
-  codesign --force --deep -s - "$APP"
+  codesign --force --options runtime --entitlements Config/SaeIt.entitlements -s - "$APP"
 fi
 
-ZIP="SayIt-$VERSION.zip"
+ZIP="SaeIt-$VERSION.zip"
 echo "==> Zipping $ZIP"
 ditto -c -k --keepParent "$APP" "$ZIP"
 
@@ -56,15 +56,15 @@ git push origin "v$VERSION"
 echo "==> Creating GitHub release"
 NOTES='## Install
 
-1. Download `SayIt-*.zip` below, unzip, and drag **SayIt.app** to `/Applications`.
+1. Download `SaeIt-*.zip` below, unzip, and drag **SaeIt.app** to `/Applications`.
 2. First launch: macOS will warn that the app is from an unidentified developer.
    Go to **System Settings → Privacy & Security** and click **Open Anyway**
-   (or run `xattr -dr com.apple.quarantine /Applications/SayIt.app` once).
-3. Open SayIt and follow its setup — mic, Accessibility, and the fn key.
+   (or run `xattr -dr com.apple.quarantine /Applications/SaeIt.app` once).
+3. Open SaeIt and follow its setup — mic, Accessibility, and the fn key.
 
 Requires macOS 26+ on Apple Silicon. Everything runs on-device.'
 gh release create "v$VERSION" "$ZIP" \
-  --title "SayIt $VERSION" \
+  --title "SaeIt $VERSION" \
   --notes "$NOTES"
 
 rm -f "$ZIP"

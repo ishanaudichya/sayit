@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct SayItApp: App {
+struct SaeItApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
@@ -12,13 +12,14 @@ struct SayItApp: App {
             Image(systemName: "waveform.circle.fill")
         }
 
-        Window("SayIt", id: WindowID.main) {
+        Window("SaeIt", id: WindowID.main) {
             MainWindowView()
                 .environment(AppController.shared)
                 .frame(minWidth: 840, minHeight: 560)
         }
         .windowResizability(.contentMinSize)
-        .windowStyle(.hiddenTitleBar)
+        .windowToolbarStyle(.unifiedCompact)
+        .defaultSize(width: 960, height: 640)
         .defaultLaunchBehavior(.presented)
 
         Settings {
@@ -40,6 +41,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             AppController.shared.start()
         }
     }
+
+    func applicationDidBecomeActive(_ notification: Notification) {
+        Task { @MainActor in
+            AppController.shared.refreshPermissions()
+        }
+    }
 }
 
 struct MenuContent: View {
@@ -47,7 +54,7 @@ struct MenuContent: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Button("Open SayIt") {
+        Button("Open SaeIt") {
             openWindow(id: WindowID.main)
             NSApp.activate(ignoringOtherApps: true)
         }
@@ -55,7 +62,7 @@ struct MenuContent: View {
             Text("Settings…")
         }
         Divider()
-        Button("Quit SayIt") {
+        Button("Quit SaeIt") {
             NSApp.terminate(nil)
         }
     }

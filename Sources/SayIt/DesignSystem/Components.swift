@@ -1,20 +1,38 @@
+import AppKit
 import SwiftUI
 
 // MARK: - Wordmark
 
-/// "sayit" + citron tick. The brand, lowercase and quiet.
+struct BrandMark: View {
+    let size: CGFloat
+
+    private static let artwork = Bundle.main.url(forResource: "mark", withExtension: "png")
+        .flatMap { NSImage(contentsOf: $0) }
+
+    var body: some View {
+        Group {
+            if let artwork = Self.artwork {
+                Image(nsImage: artwork).resizable().scaledToFit()
+            } else {
+                Image(systemName: "waveform").resizable().scaledToFit().padding(size * 0.2)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The shared mark and current app name.
 struct Wordmark: View {
     var size: CGFloat = 17
 
     var body: some View {
-        HStack(alignment: .lastTextBaseline, spacing: size * 0.14) {
-            Text("sayit")
-                .font(.system(size: size, weight: .bold))
+        HStack(spacing: size * 0.14) {
+            BrandMark(size: size * 1.5)
+            Text("SaeIt")
+                .font(.system(size: size, weight: .semibold))
                 .tracking(size * -0.03)
                 .foregroundStyle(Theme.text)
-            Circle()
-                .fill(Theme.citron)
-                .frame(width: size * 0.30, height: size * 0.30)
         }
     }
 }
@@ -60,38 +78,6 @@ struct WaveMark: View {
 }
 
 // MARK: - Buttons
-
-/// Citron capsule, dark label. The one loud control on any screen.
-struct PrimaryButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(Theme.onCitron)
-            .padding(.horizontal, 18)
-            .padding(.vertical, 9)
-            .background(Capsule().fill(Theme.citron))
-            .brightness(configuration.isPressed ? -0.08 : 0)
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
-            .animation(Theme.springFast, value: configuration.isPressed)
-    }
-}
-
-/// Hairline capsule. Everything secondary.
-struct GhostButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 13, weight: .medium))
-            .foregroundStyle(Theme.text)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .background(
-                Capsule().fill(configuration.isPressed ? Theme.fillSoft : Theme.fillFaint)
-            )
-            .overlay(Capsule().strokeBorder(Theme.hairline, lineWidth: 1))
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
-            .animation(Theme.springFast, value: configuration.isPressed)
-    }
-}
 
 /// Bare text button for tertiary actions.
 struct LinkButtonStyle: ButtonStyle {
@@ -158,7 +144,7 @@ struct WellBackground: ViewModifier {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: Theme.Radius.well, style: .continuous)
-                    .strokeBorder(focused ? Theme.citron.opacity(0.6) : Theme.hairline, lineWidth: 1)
+                    .strokeBorder(focused ? Theme.brandFill.opacity(0.6) : Theme.hairline, lineWidth: 1)
             )
     }
 }
@@ -171,7 +157,7 @@ extension View {
 
 // MARK: - Toggle
 
-/// Capsule toggle: citron track when on, spring-loaded knob.
+/// Capsule toggle: accent track when on, spring-loaded knob.
 struct ThemeToggleStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack {
@@ -180,11 +166,11 @@ struct ThemeToggleStyle: ToggleStyle {
                 .foregroundStyle(Theme.text)
             Spacer()
             Capsule()
-                .fill(configuration.isOn ? Theme.citron : Theme.fillSoft)
+                .fill(configuration.isOn ? Theme.brandFill : Theme.fillSoft)
                 .frame(width: 36, height: 21)
                 .overlay(alignment: configuration.isOn ? .trailing : .leading) {
                     Circle()
-                        .fill(configuration.isOn ? Theme.onCitron : Color.white)
+                        .fill(configuration.isOn ? Theme.onBrandFill : Color.white)
                         .shadow(color: .black.opacity(0.25), radius: 1, y: 1)
                         .frame(width: 15, height: 15)
                         .padding(3)
@@ -196,23 +182,6 @@ struct ThemeToggleStyle: ToggleStyle {
 }
 
 // MARK: - Step dots
-
-/// Onboarding progress: the active step stretches into a citron pill.
-struct StepDots: View {
-    var count: Int
-    var current: Int
-
-    var body: some View {
-        HStack(spacing: 6) {
-            ForEach(0..<count, id: \.self) { index in
-                Capsule()
-                    .fill(index == current ? Theme.citron : Theme.fillSoft)
-                    .frame(width: index == current ? 22 : 6, height: 6)
-            }
-        }
-        .animation(Theme.spring, value: current)
-    }
-}
 
 // MARK: - Status chip
 

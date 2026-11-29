@@ -6,23 +6,51 @@ import Observation
 @MainActor
 @Observable
 final class PermissionsModel {
-    var microphoneGranted = false
-    var accessibilityGranted = false
+    static var usesScopedAppAccess: Bool {
+        if #available(macOS 27.3, *) { return true }
+        return false
+    }
+
+    private(set) var microphoneStatus: AVAuthorizationStatus = .notDetermined
+    private(set) var accessibilityGranted = false
     /// System Settings → Keyboard → "Press 🌐 key to". 0 = Do Nothing (what we
     /// want). nil = unknown/not yet set explicitly.
-    var fnKeyUsage: Int?
+    private(set) var fnKeyUsage: Int?
 
     var fnKeyConfigured: Bool { fnKeyUsage == 0 }
-    var allGranted: Bool { microphoneGranted && accessibilityGranted }
+    var microphoneGranted: Bool { microphoneStatus == .authorized }
+    var microphoneActionTitle: String? {
+        switch microphoneStatus {
+        case .notDetermined: "Allow Microphone"
+        case .denied: "Open Settings"
+        case .authorized, .restricted: nil
+        @unknown default: nil
+        }
+    }
+
+    var microphoneDetail: String {
+        switch microphoneStatus {
+        case .notDetermined, .authorized: "Capture audio only while you dictate."
+        case .denied: "Turn on SaeIt in Privacy & Security → Microphone."
+        case .restricted: "Microphone access is restricted on this Mac."
+        @unknown default: "Microphone access is unavailable."
+        }
+    }
+
+    var canArmShortcut: Bool {
+        microphoneGranted && (Self.usesScopedAppAccess || accessibilityGranted)
+    }
 
     func refresh() {
         // Only assign on change — @Observable notifies on every set, and this
         // runs on a poll timer, so unconditional writes cause needless redraws.
-        let microphone = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
-        if microphone != microphoneGranted { microphoneGranted = microphone }
+        let microphone = AVCaptureDevice.authorizationStatus(for: .audio)
+        if microphone != microphoneStatus { microphoneStatus = microphone }
 
-        let accessibility = AXIsProcessTrusted()
-        if accessibility != accessibilityGranted { accessibilityGranted = accessibility }
+        if !Self.usesScopedAppAccess {
+            let accessibility = AXIsProcessTrusted()
+            if accessibility != accessibilityGranted { accessibilityGranted = accessibility }
+        }
 
         var usage: Int?
         if let defaults = UserDefaults(suiteName: "com.apple.HIToolbox"),
@@ -33,19 +61,24 @@ final class PermissionsModel {
     }
 
     func requestMicrophone() {
-        AVCaptureDevice.requestAccess(for: .audio) { _ in
-            Task { @MainActor [weak self] in
-                self?.refresh()
+        refresh()
+        if microphoneStatus == .denied {
+            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone") {
+                NSWorkspace.shared.open(url)
+            }
+            return
+        }
+        guard microphoneStatus == .notDetermined else { return }
+        AVCaptureDevice.requestAccess(for: .audio) { [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in
+                self.refresh()
             }
         }
     }
 
-    func promptAccessibility() {
-        let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
-        _ = AXIsProcessTrustedWithOptions(options)
-    }
-
-    func openAccessibilitySettings() {
+    /// macOS 27.3 routes this pane to its per-app control settings.
+    func openAppControlSettings() {
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
             NSWorkspace.shared.open(url)
         }

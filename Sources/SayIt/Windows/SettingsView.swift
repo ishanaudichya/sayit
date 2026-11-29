@@ -6,12 +6,12 @@ import ServiceManagement
 struct SettingsPage: View {
     @Environment(AppController.self) private var app
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
-    @AppStorage("appearance") private var appearanceRaw = "system"
+    @AppStorage("appearance") private var appearanceRaw = Appearance.defaultChoice.rawValue
     @AppStorage("punctuationMode") private var punctuationRaw = "auto"
     @AppStorage("matchToneEnabled") private var matchToneEnabled = true
     @AppStorage("soundsEnabled") private var soundsEnabled = true
     @AppStorage("hapticsEnabled") private var hapticsEnabled = true
-    @AppStorage("smartFormattingEnabled") private var smartFormattingEnabled = true
+    @AppStorage("smartFormattingEnabled") private var smartFormattingEnabled = SmartFormatter.defaultEnabled
     @AppStorage("onboardingComplete") private var onboardingComplete = true
 
     var body: some View {
@@ -87,6 +87,9 @@ struct SettingsPage: View {
                         Toggle("Smart formatting", isOn: $smartFormattingEnabled)
                             .toggleStyle(ThemeToggleStyle())
                             .disabled(!SmartFormatter.shared.isAvailable)
+                            .onChange(of: smartFormattingEnabled) { _, enabled in
+                                if enabled { SmartFormatter.shared.prewarm() }
+                            }
                         Text(SmartFormatter.shared.unavailabilityNote
                              ?? "Removes filler words, applies corrections, “new line” commands — on-device.")
                             .font(.system(size: 10.5))
@@ -157,10 +160,10 @@ private struct ChipStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(selected ? Theme.onCitron : Theme.textDim)
+            .foregroundStyle(selected ? Theme.onBrandFill : Theme.textDim)
             .padding(.horizontal, 14)
             .padding(.vertical, 7)
-            .background(Capsule().fill(selected ? Theme.citron : Theme.fillFaint))
+            .background(Capsule().fill(selected ? Theme.brandFill : Theme.fillFaint))
             .overlay(Capsule().strokeBorder(selected ? Color.clear : Theme.hairline, lineWidth: 1))
             .scaleEffect(configuration.isPressed ? 0.95 : 1)
             .animation(Theme.springFast, value: configuration.isPressed)

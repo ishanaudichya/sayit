@@ -14,7 +14,7 @@ struct DictionaryView: View {
                     .font(Theme.display(24))
                     .tracking(-0.6)
                     .foregroundStyle(Theme.text)
-                Text("Teach SayIt your names, jargon, and shortcuts.")
+                Text("Teach SaeIt your names, jargon, and shortcuts.")
                     .font(Theme.body(12.5))
                     .foregroundStyle(Theme.textDim)
             }
@@ -53,7 +53,7 @@ struct DictionaryView: View {
                         .well()
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    SectionHeader(title: "SayIt types (optional)")
+                    SectionHeader(title: "SaeIt types (optional)")
                     TextField("e.g.  be right back", text: $newReplacement)
                         .textFieldStyle(.plain)
                         .font(Theme.body(12.5))
@@ -64,12 +64,13 @@ struct DictionaryView: View {
                         .onSubmit(add)
                 }
                 Button("Add", action: add)
-                    .buttonStyle(PrimaryButtonStyle())
+                    .buttonStyle(.glassProminent)
+                    .tint(Theme.accent)
                     .disabled(newSpoken.trimmingCharacters(in: .whitespaces).isEmpty)
                     .opacity(newSpoken.trimmingCharacters(in: .whitespaces).isEmpty ? 0.35 : 1)
                     .padding(.top, 16)
             }
-            Text("Leave the second field empty to add a spelling preference — a name or term SayIt should get right.")
+            Text("Leave the second field empty to add a spelling preference — a name or term SaeIt should get right.")
                 .font(.system(size: 10.5))
                 .foregroundStyle(Theme.textFaint)
         }
@@ -92,7 +93,7 @@ struct DictionaryView: View {
             Image(systemName: "character.book.closed.fill")
                 .font(.system(size: 26))
                 .foregroundStyle(Theme.textFaint)
-            Text("No entries yet. Add a name SayIt should spell right,\nor a shortcut that expands as you speak.")
+            Text("No entries yet. Add a name SaeIt should spell right,\nor a shortcut that expands as you speak.")
                 .font(Theme.body(12.5))
                 .foregroundStyle(Theme.textFaint)
                 .multilineTextAlignment(.center)
@@ -118,7 +119,7 @@ private struct EntryRow: View {
                     .foregroundStyle(Theme.accent)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 2)
-                    .background(Capsule().fill(Theme.citron.opacity(0.14)))
+                    .background(Capsule().fill(Theme.brandFill.opacity(0.14)))
             } else {
                 Image(systemName: "arrow.right")
                     .font(.system(size: 10, weight: .semibold))

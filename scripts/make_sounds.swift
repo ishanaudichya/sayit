@@ -1,5 +1,5 @@
 #!/usr/bin/env swift
-// Generates SayIt's UI sound palette into Sources/SayIt/Resources/Sounds/*.wav.
+// Generates SaeIt's UI sound palette into Sources/SayIt/Resources/Sounds/*.wav.
 // Run from the repo root:
 //   swift scripts/make_sounds.swift
 //

@@ -1,12 +1,10 @@
 #!/usr/bin/env swift
-// Generates the SayIt app icon — citron waveform on warm ink, Big Sur-style
-// rounded square — into Sources/SayIt/Resources/AppIcon.icns. Run from the
-// repo root:
+// Renders the SaeIt app icon. Run from the repository root with:
 //   swift scripts/make_icon.swift
 
 import AppKit
 
-func drawIcon(px: Int) -> NSBitmapImageRep {
+func drawIcon(px: Int, mark: NSImage) -> NSBitmapImageRep {
     let rep = NSBitmapImageRep(
         bitmapDataPlanes: nil, pixelsWide: px, pixelsHigh: px,
         bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
@@ -21,37 +19,39 @@ func drawIcon(px: Int) -> NSBitmapImageRep {
     let squareRect = NSRect(x: margin, y: margin, width: s - margin * 2, height: s - margin * 2)
     let square = NSBezierPath(roundedRect: squareRect, xRadius: s * 0.181, yRadius: s * 0.181)
 
-    let inkTop = NSColor(calibratedRed: 0.105, green: 0.105, blue: 0.118, alpha: 1)
-    let inkBottom = NSColor(calibratedRed: 0.051, green: 0.051, blue: 0.059, alpha: 1)
-    NSGradient(starting: inkTop, ending: inkBottom)!.draw(in: square, angle: -90)
+    let slate = NSColor(srgbRed: 0.153, green: 0.170, blue: 0.248, alpha: 1)
+    let graphite = NSColor(srgbRed: 0.049, green: 0.056, blue: 0.086, alpha: 1)
+    NSGradient(starting: slate, ending: graphite)!.draw(in: square, angle: -80)
 
-    // Hairline inner edge for definition against dark docks.
-    NSColor(calibratedWhite: 1, alpha: 0.07).setStroke()
+    NSColor(srgbRed: 0.70, green: 0.75, blue: 1.0, alpha: 0.22).setStroke()
     square.lineWidth = max(1, s * 0.004)
     square.stroke()
 
-    // The wave mark: five citron capsules.
-    let citron = NSColor(calibratedRed: 0.816, green: 0.945, blue: 0.247, alpha: 1)
-    let heights: [CGFloat] = [0.28, 0.52, 0.82, 0.52, 0.28]
-    let barWidth = s * 0.062
-    let gap = s * 0.055
-    let totalWidth = barWidth * CGFloat(heights.count) + gap * CGFloat(heights.count - 1)
-    var x = (s - totalWidth) / 2
-    for h in heights {
-        let barHeight = squareRect.height * h * 0.60
-        let barRect = NSRect(x: x, y: (s - barHeight) / 2, width: barWidth, height: barHeight)
-        citron.setFill()
-        NSBezierPath(roundedRect: barRect, xRadius: barWidth / 2, yRadius: barWidth / 2).fill()
-        x += barWidth + gap
-    }
+    let scale = min(squareRect.width / mark.size.width, squareRect.height / mark.size.height)
+    let markSize = NSSize(width: mark.size.width * scale, height: mark.size.height * scale)
+    let markFrame = NSRect(
+        x: squareRect.midX - markSize.width / 2,
+        y: squareRect.midY - markSize.height / 2,
+        width: markSize.width,
+        height: markSize.height
+    )
+    NSGraphicsContext.current?.imageInterpolation = .high
+    mark.draw(in: markFrame)
 
     NSGraphicsContext.restoreGraphicsState()
     return rep
 }
 
-let iconsetURL = URL(fileURLWithPath: "scripts/AppIcon.iconset")
-try? FileManager.default.removeItem(at: iconsetURL)
+let temporaryDirectory = FileManager.default.temporaryDirectory
+    .appendingPathComponent("sayit-icon-\(UUID().uuidString)", isDirectory: true)
+let iconsetURL = temporaryDirectory.appendingPathComponent("AppIcon.iconset", isDirectory: true)
 try FileManager.default.createDirectory(at: iconsetURL, withIntermediateDirectories: true)
+defer { try? FileManager.default.removeItem(at: temporaryDirectory) }
+
+let markURL = URL(fileURLWithPath: "site/mark.png")
+guard let mark = NSImage(contentsOf: markURL), mark.size.width > 0, mark.size.height > 0 else {
+    throw CocoaError(.fileReadCorruptFile, userInfo: [NSURLErrorKey: markURL])
+}
 
 let entries: [(size: Int, scale: Int)] = [
     (16, 1), (16, 2), (32, 1), (32, 2), (128, 1), (128, 2),
@@ -59,7 +59,7 @@ let entries: [(size: Int, scale: Int)] = [
 ]
 for entry in entries {
     let px = entry.size * entry.scale
-    let rep = drawIcon(px: px)
+    let rep = drawIcon(px: px, mark: mark)
     let suffix = entry.scale == 2 ? "@2x" : ""
     let name = "icon_\(entry.size)x\(entry.size)\(suffix).png"
     let png = rep.representation(using: .png, properties: [:])!
@@ -71,5 +71,7 @@ process.executableURL = URL(fileURLWithPath: "/usr/bin/iconutil")
 process.arguments = ["-c", "icns", iconsetURL.path, "-o", "Sources/SayIt/Resources/AppIcon.icns"]
 try process.run()
 process.waitUntilExit()
-try? FileManager.default.removeItem(at: iconsetURL)
-print(process.terminationStatus == 0 ? "wrote Sources/SayIt/Resources/AppIcon.icns" : "iconutil failed")
+guard process.terminationStatus == 0 else {
+    throw NSError(domain: "SaeIt icon generator", code: Int(process.terminationStatus))
+}
+print("wrote Sources/SayIt/Resources/AppIcon.icns")

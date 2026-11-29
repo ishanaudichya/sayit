@@ -5,32 +5,45 @@ import SwiftUI
 /// screen the user is working on. Never steals focus from the target app.
 @MainActor
 final class BubbleWindowController {
+    static let dismissDuration: TimeInterval = 0.10
+
     private var panel: NSPanel?
     private var hideWorkItem: DispatchWorkItem?
+    private var visibilityRevision = 0
+
+    func prepare() {
+        _ = ensurePanel()
+    }
 
     func show() {
+        visibilityRevision += 1
         hideWorkItem?.cancel()
         hideWorkItem = nil
 
         let panel = ensurePanel()
         position(panel)
-        panel.alphaValue = 0
+        panel.alphaValue = 1
         panel.orderFrontRegardless()
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = 0.14
-            panel.animator().alphaValue = 1
-        }
     }
 
     func hide(after delay: TimeInterval = 0) {
+        visibilityRevision += 1
+        let revision = visibilityRevision
         hideWorkItem?.cancel()
         let workItem = DispatchWorkItem { [weak self] in
-            guard let panel = self?.panel else { return }
+            guard let self, self.visibilityRevision == revision, let panel = self.panel else { return }
+            if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+                panel.orderOut(nil)
+                return
+            }
             NSAnimationContext.runAnimationGroup({ context in
-                context.duration = 0.18
+                context.duration = Self.dismissDuration
                 panel.animator().alphaValue = 0
             }, completionHandler: {
-                panel.orderOut(nil)
+                Task { @MainActor in
+                    guard self.visibilityRevision == revision else { return }
+                    panel.orderOut(nil)
+                }
             })
         }
         hideWorkItem = workItem

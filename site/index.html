@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SaeIt — Stop paying for dictation</title>
+  <meta name="description" content="A free, open-source voice keyboard for macOS. Hold Fn, talk, let go. It transcribes and then cleans up what you said, using the speech and language models already built into your Mac. Nothing to rent, nothing to upload.">
+  <meta name="theme-color" content="#0b0c11">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:title" content="SaeIt — Stop paying for dictation">
+  <meta property="og:description" content="A free, open-source voice keyboard for macOS that runs on the models already in your Mac.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SaeIt">
+  <meta property="og:image" content="/social-preview.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="saeit — On-device dictation for macOS">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="mark-160.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@100..900&family=Geist+Mono:wght@300..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="chrome" data-chrome data-on="ink">
+    <a class="brand" href="#top" aria-label="SaeIt, back to top"><i class="mark" aria-hidden="true"></i><span>saeit</span></a>
+    <nav aria-label="Main">
+      <a class="chrome-link" href="https://github.com/ishanaudichya/sayit">Source
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg>
+      </a>
+      <a class="chrome-cta" href="#get">Download</a>
+    </nav>
+  </header>
+
+  <div class="hud" data-hud data-on="ink" aria-hidden="true">
+    <div class="hud-l">
+      <span>Uplink</span><i class="hud-flat"></i><b>0 B</b>
+    </div>
+    <div class="hud-r">
+      <b data-hud-index>01</b><span>/ 07</span><span class="hud-name" data-hud-name>SaeIt</span>
+    </div>
+  </div>
+
+  <main id="main">
+
+    <!-- 01 ─ Hero -->
+    <section class="hero" id="top" data-theme="ink" data-index="01" data-name="SaeIt">
+      <div class="hero-meta mono">
+        <div class="pill" data-pill="hero" data-state="ready" aria-hidden="true">
+          <span class="pill-ind">
+            <span class="pill-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <svg class="pill-prep" viewBox="0 0 20 14"><path d="M1 2h18M1 7h12M1 12h15"/></svg>
+            <svg class="pill-ok" viewBox="0 0 20 14"><path d="M4 7.5 8.2 11.5 16 2.5"/></svg>
+          </span>
+          <span class="pill-rule"></span>
+          <span class="pill-label">Ready</span>
+        </div>
+        <span>Voice keyboard for macOS</span>
+        <span>Dictation, then formatting. All on-device.</span>
+        <span>Free &amp; open source</span>
+      </div>
+
+      <!-- The headline starts life as a waveform and resolves into words. -->
+      <div class="hero-stage" data-hero-stage>
+        <h1 class="hero-title" data-hero-title aria-label="Stop paying for dictation.">
+          <span class="hl">Stop paying</span>
+          <span class="hl">for dictation.</span>
+        </h1>
+        <canvas data-hero-canvas aria-hidden="true"></canvas>
+      </div>
+
+      <div class="hero-foot">
+        <p class="lede">SaeIt is a voice keyboard for your Mac. Hold <kbd>fn</kbd>, talk, let go. It transcribes with the speech engine built into macOS, then edits what you said, all on-device. Nothing to rent, nothing to upload.</p>
+        <div class="hero-actions">
+          <a class="btn" href="https://github.com/ishanaudichya/sayit/releases/tag/v0.4.0-beta.1">Download for Mac
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6"/></svg>
+          </a>
+          <a class="textlink" href="https://github.com/ishanaudichya/sayit">Read the source</a>
+        </div>
+        <div class="keywrap">
+          <span class="mono keyhint">Hold the key to dictate<br>the next headline.</span>
+          <button class="key" type="button" data-key="hero" aria-label="Hold to dictate a sample headline">
+            <span class="key-cap">
+              <b>fn</b>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><ellipse cx="8" cy="8" rx="2.7" ry="6.3"/><path d="M1.7 8h12.6"/></svg>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 ─ The round trip -->
+    <section class="manifesto" data-theme="ink" data-index="02" data-name="The round trip">
+      <p class="tag"><b>02</b><i></i>The round trip</p>
+      <p class="mf" data-volatile>Cloud dictation records your voice, uploads it to a data centre, rents a GPU to listen to it, and mails the words back. Then it sends a bill. Every month.</p>
+      <p class="mf mf-accent" data-volatile>Your Mac already has a speech engine and a language model inside it.</p>
+    </section>
+
+    <section class="trip" data-scene="trip" data-theme="ink" data-index="02" data-name="The round trip">
+      <div class="trip-pin">
+        <div class="trip-head">
+          <h2 class="h3">One sentence.<br>Two routes.</h2>
+          <p class="mono trip-hint">Keep scrolling <span aria-hidden="true">→</span></p>
+        </div>
+
+        <div class="lane lane-a" data-lane="a">
+          <div class="lane-meta mono">
+            <span class="lane-name"><i></i>Rented dictation</span>
+            <span class="lane-read">Stop <b data-a-stop>1</b> / 8<em data-a-left>On your Mac</em></span>
+          </div>
+          <div class="track" data-track="a">
+            <i class="track-line"></i><i class="track-fill" data-fill="a"></i>
+            <article class="node" style="--i:0"><h3>Your voice</h3><p>You say one sentence.</p></article>
+            <article class="node" style="--i:1"><h3>Leaves your Mac</h3><p>The recording is uploaded. This is the step you can’t take back.</p></article>
+            <article class="node" style="--i:2"><h3>The open internet</h3><p>Out through your Wi-Fi, your ISP, and a few networks you have never heard of.</p></article>
+            <article class="node" style="--i:3"><h3>A data centre</h3><p>A building full of other people’s computers.</p></article>
+            <article class="node" style="--i:4"><h3>A rented GPU</h3><p>Your sentence waits its turn, then runs through a model you can’t inspect.</p></article>
+            <article class="node" style="--i:5"><h3>The trip home</h3><p>The text comes back the way the audio went out.</p></article>
+            <article class="node" style="--i:6"><h3>Your cursor</h3><p>The words arrive. No connection, no dictation.</p></article>
+            <article class="node" style="--i:7"><h3>The invoice</h3><p>Monthly, for a round trip that didn’t need to happen.</p></article>
+          </div>
+        </div>
+
+        <div class="lane lane-b" data-lane="b">
+          <div class="lane-meta mono">
+            <span class="lane-name"><i></i>SaeIt</span>
+            <span class="lane-read">Stop <b data-b-stop>1</b> / 3<em>On your Mac</em></span>
+          </div>
+          <div class="track" data-track="b">
+            <i class="track-line"></i><i class="track-fill" data-fill="b"></i>
+            <article class="node" style="--i:0"><h3>Your voice</h3><p>The same sentence.</p></article>
+            <article class="node" style="--i:1"><h3>Your Mac</h3><p>Transcribed as you speak, tidied when you let go. All on-device.</p></article>
+            <article class="node" style="--i:2"><h3>Your cursor</h3><p data-quip>Done. It never left the room.</p></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 ─ What's inside -->
+    <section class="stack" data-scene="stack" data-theme="paper" data-index="03" data-name="What’s inside">
+      <div class="stack-pin">
+        <div class="stack-art" aria-hidden="true">
+          <div class="iso" data-iso>
+            <div class="ground"></div>
+            <i class="post post-a"></i><i class="post post-b"></i><i class="post post-c"></i>
+
+            <div class="slab slab-chip" style="--z:0;--t:22px" data-plate="0">
+              <div class="top">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                  <rect x="7" y="7" width="86" height="86"/>
+                  <rect x="13" y="13" width="34" height="24"/><rect x="52" y="13" width="35" height="24"/>
+                  <rect x="13" y="42" width="20" height="30"/>
+                  <rect class="hot" x="38" y="42" width="49" height="30"/>
+                  <path d="M50.25 42v30M62.5 42v30M74.75 42v30M38 52h49M38 62h49"/>
+                  <rect x="13" y="77" width="74" height="10"/>
+                  <path d="M20 7V3M32 7V3M44 7V3M56 7V3M68 7V3M80 7V3M20 97v-4M32 97v-4M44 97v-4M56 97v-4M68 97v-4M80 97v-4M3 20h4M3 32h4M3 44h4M3 56h4M3 68h4M3 80h4M93 20h4M93 32h4M93 44h4M93 56h4M93 68h4M93 80h4"/>
+                </svg>
+                <span>Apple silicon</span><em>Neural Engine</em>
+              </div>
+              <i class="side side-y"></i><i class="side side-x"></i>
+            </div>
+
+            <div class="slab slab-l" style="--z:1;--t:14px" data-plate="1">
+              <div class="top">
+                <svg viewBox="0 0 48 100" preserveAspectRatio="none">
+                  <path d="M6 44v12M10 38v24M14 30v40M18 41v18M22 24v52M26 35v30M30 16v68M34 33v34M38 40v20M42 46v8"/>
+                </svg>
+                <span>SpeechAnalyzer</span>
+              </div>
+              <i class="side side-y"></i><i class="side side-x"></i>
+            </div>
+
+            <div class="slab slab-r" style="--z:1;--t:14px" data-plate="2">
+              <div class="top">
+                <svg viewBox="0 0 48 100" preserveAspectRatio="none">
+                  <rect x="6" y="14" width="9" height="7" rx="2"/><rect x="18" y="14" width="16" height="7" rx="2"/><rect x="37" y="14" width="6" height="7" rx="2"/>
+                  <rect x="6" y="27" width="14" height="7" rx="2"/><rect class="cut" x="23" y="27" width="8" height="7" rx="2"/><rect x="34" y="27" width="9" height="7" rx="2"/>
+                  <rect class="cut" x="6" y="40" width="7" height="7" rx="2"/><rect x="16" y="40" width="12" height="7" rx="2"/><rect x="31" y="40" width="12" height="7" rx="2"/>
+                  <rect x="6" y="53" width="18" height="7" rx="2"/><rect x="27" y="53" width="9" height="7" rx="2"/>
+                  <path class="strike" d="M21.5 30.5h11M4.5 43.5h10"/>
+                </svg>
+                <span>Foundation Models</span>
+              </div>
+              <i class="side side-y"></i><i class="side side-x"></i>
+            </div>
+
+            <div class="slab slab-thin" style="--z:2;--t:6px" data-plate="3">
+              <div class="top"><i class="mark"></i><span>SaeIt</span><em>2.3 MB</em></div>
+              <i class="side side-y"></i><i class="side side-x"></i>
+            </div>
+
+            <div class="slab slab-app" style="--z:3;--t:10px" data-plate="4">
+              <div class="top">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                  <circle cx="11" cy="11" r="2.2"/><circle cx="19" cy="11" r="2.2"/><circle cx="27" cy="11" r="2.2"/>
+                  <path d="M0 20h100"/>
+                  <rect x="10" y="32" width="80" height="34" rx="4"/>
+                  <path class="words" d="M17 43h10M30 43h18M51 43h7M61 43h14M17 54h14M34 54h9"/>
+                  <path class="tick" d="M47 50v8"/>
+                </svg>
+                <span>Any text field</span>
+              </div>
+              <i class="side side-y"></i><i class="side side-x"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack-copy">
+          <p class="tag"><b>03</b><i></i>What’s inside</p>
+          <h2 class="h2 h2-s">The models were already installed.</h2>
+          <p class="stack-lead">SaeIt ships no speech model and no language model. macOS 26 has both, tuned for the chip in your Mac. We wired them to one key.</p>
+          <ol class="layers" data-layers>
+            <li data-layer="0">
+              <h3><span class="mono">L0</span>Apple silicon</h3>
+              <div><p>The Neural Engine in every M-series Mac. This is the hardware the work runs on, and it is already yours.</p></div>
+            </li>
+            <li data-layer="1">
+              <h3><span class="mono">L1</span>SpeechAnalyzer</h3>
+              <div><p>Apple’s on-device speech engine, new in macOS 26. It streams text while you are mid-sentence, so the words are ready the moment you let go.</p></div>
+            </li>
+            <li data-layer="2">
+              <h3><span class="mono">L1</span>Foundation Models</h3>
+              <div><p>The language model that comes with Apple Intelligence. This is the editor: it drops the ums, applies your “no wait, I meant”, fixes punctuation, and matches the tone of the app you are in. Strict time budget, your raw words as the fallback.</p></div>
+            </li>
+            <li data-layer="3">
+              <h3><span class="mono">L2</span>SaeIt</h3>
+              <div><p>The thin part. One hotkey, one microphone tap, one paste. There are no bundled model weights. The preview download is 2.3 MB.</p></div>
+            </li>
+            <li data-layer="4">
+              <h3><span class="mono">L3</span>Wherever your cursor is</h3>
+              <div><p>A chat box, an email, a terminal, a search bar. If you can paste into it, you can talk into it.</p></div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <div class="marquee" data-theme="paper" data-marquee aria-label="Works in Slack, Mail, Xcode, Notes, Terminal, Safari, Messages, Linear, Figma, Notion, Obsidian, VS Code, and anywhere else you can paste.">
+      <div class="marquee-track" data-marquee-track aria-hidden="true">
+        <span>Slack</span><span>Mail</span><span>Xcode</span><span>Notes</span><span>Terminal</span><span>Safari</span><span>Messages</span><span>Linear</span><span>Figma</span><span>Notion</span><span>Obsidian</span><span>VS Code</span><span class="marquee-em">Anywhere ⌘V works</span>
+      </div>
+    </div>
+
+    <!-- 04 ─ Try it -->
+    <section class="demo" id="try" data-theme="ink" data-index="04" data-name="The editor">
+      <div class="demo-head">
+        <div>
+          <p class="tag" data-reveal><b>04</b><i></i>More than dictation</p>
+          <h2 class="h2" data-lines><span class="ln"><span>You talk messy.</span></span><span class="ln" style="--i:1"><span>It types clean.</span></span></h2>
+        </div>
+        <p class="demo-note" data-reveal>Built-in dictation hands you a transcript. SaeIt hands you the sentence you meant. Try it below: sample sentences, no microphone. Hold the key, or focus it and hold Space.</p>
+      </div>
+
+      <div class="rig" data-rig data-reveal>
+        <div class="rig-bar mono">
+          <div class="tabs" role="group" aria-label="Where the text is going">
+            <button type="button" data-sample="chat" aria-pressed="true">Chat</button>
+            <button type="button" data-sample="email" aria-pressed="false">Email</button>
+            <button type="button" data-sample="prompt" aria-pressed="false">Prompt</button>
+          </div>
+          <button class="switch" type="button" role="switch" aria-checked="true" data-smart>
+            <span>Smart formatting</span><i></i>
+          </button>
+        </div>
+
+        <div class="rig-field">
+          <p class="rig-app mono">Typing into <b data-app>Slack</b><span data-tone>tone: relaxed</span></p>
+          <p class="rig-out" data-out aria-live="polite"><span class="ph">Hold the key and watch this line.</span></p>
+        </div>
+
+        <div class="rig-meter" aria-hidden="true"><canvas data-meter="demo"></canvas></div>
+
+        <div class="rig-foot">
+          <div class="pill" data-pill="demo" data-state="ready" aria-hidden="true">
+            <span class="pill-ind">
+              <span class="pill-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <svg class="pill-prep" viewBox="0 0 20 14"><path d="M1 2h18M1 7h12M1 12h15"/></svg>
+              <svg class="pill-ok" viewBox="0 0 20 14"><path d="M4 7.5 8.2 11.5 16 2.5"/></svg>
+            </span>
+            <span class="pill-rule"></span>
+            <span class="pill-label">Ready</span>
+          </div>
+          <div class="rig-said">
+            <span class="mono">You said</span>
+            <p data-said>Nothing yet.</p>
+          </div>
+          <button class="key" type="button" data-key="demo" aria-label="Hold to simulate dictation">
+            <span class="key-cap">
+              <b>fn</b>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><ellipse cx="8" cy="8" rx="2.7" ry="6.3"/><path d="M1.7 8h12.6"/></svg>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <ul class="edits">
+        <li data-reveal>
+          <span class="mono">Fillers</span>
+          <p class="edit-x"><s>um, so, like,</s> the plan is</p>
+          <p>The ums and you-knows are gone before the text lands.</p>
+        </li>
+        <li data-reveal style="--i:1">
+          <span class="mono">Second thoughts</span>
+          <p class="edit-x">at <s>3, no wait, at</s> 4</p>
+          <p>Correct yourself out loud. Only the version you meant gets typed.</p>
+        </li>
+        <li data-reveal style="--i:2">
+          <span class="mono">Spoken commands</span>
+          <p class="edit-x"><s>new line</s> ↵ <s>comma</s> , <s>question mark</s> ?</p>
+          <p>Dictate your own punctuation and line breaks, or let it punctuate for you.</p>
+        </li>
+        <li data-reveal style="--i:3">
+          <span class="mono">Tone</span>
+          <p class="edit-x">hey, 11 works <i>/</i> Hi, 11 works.</p>
+          <p>Relaxed in a chat app, composed in an email. Same words, right register.</p>
+        </li>
+        <li data-reveal style="--i:4">
+          <span class="mono">Your vocabulary</span>
+          <p class="edit-x"><s>cube control</s> kubectl</p>
+          <p>A dictionary for names and jargon, plus shortcuts that expand into whole phrases.</p>
+        </li>
+      </ul>
+      <p class="edits-note mono">Smart formatting is one switch in Settings and needs Apple Intelligence. Spoken punctuation and the dictionary work without it.</p>
+    </section>
+
+    <!-- 05 ─ The manual -->
+    <section class="manual" data-theme="paper" data-index="05" data-name="The manual">
+      <div class="manual-head">
+        <p class="tag" data-reveal><b>05</b><i></i>The manual</p>
+        <h2 class="h2" data-lines><span class="ln"><span>Seven lines.</span></span><span class="ln" style="--i:1"><span>That’s the docs.</span></span></h2>
+      </div>
+      <ul class="rows">
+        <li class="row" data-reveal>
+          <span class="mono row-n">01</span>
+          <span class="caps"><kbd>fn</kbd></span>
+          <h3>Talk</h3>
+          <p>Hold it down, speak, let go. The text lands at your cursor.</p>
+        </li>
+        <li class="row" data-reveal>
+          <span class="mono row-n">02</span>
+          <span class="caps"><kbd>fn</kbd><kbd>fn</kbd></span>
+          <h3>Hands-free</h3>
+          <p>Double-tap to lock it on. Tap once more when you are finished.</p>
+        </li>
+        <li class="row" data-reveal>
+          <span class="mono row-n">03</span>
+          <span class="caps"><kbd>esc</kbd></span>
+          <h3>Never mind</h3>
+          <p>Cancels mid-sentence. Nothing gets typed.</p>
+        </li>
+        <li class="row" data-reveal>
+          <span class="mono row-n">04</span>
+          <span class="caps"><kbd>Aa</kbd></span>
+          <h3>Dictionary</h3>
+          <p>Names, jargon, and spoken shortcuts that expand into the phrases you are tired of typing.</p>
+        </li>
+        <li class="row" data-reveal>
+          <span class="mono row-n">05</span>
+          <span class="caps"><kbd>↺</kbd></span>
+          <h3>History</h3>
+          <p>Recent dictations stay on your Mac, with what you said next to what got typed.</p>
+        </li>
+        <li class="row" data-reveal>
+          <span class="mono row-n">06</span>
+          <span class="caps"><kbd>. ,</kbd></span>
+          <h3>Punctuation</h3>
+          <p>Auto, Spoken, or Minimal. Say “comma” and mean it, or let the engine decide.</p>
+        </li>
+        <li class="row" data-reveal>
+          <span class="mono row-n">07</span>
+          <span class="caps"><kbd>@</kbd></span>
+          <h3>Tone</h3>
+          <p>Relaxed in chat, composed in email. It reads the room by reading the app.</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 06 ─ The ledger -->
+    <section class="zero" data-theme="ink" data-index="06" data-name="The ledger">
+      <div class="zero-head">
+        <p class="tag" data-reveal><b>06</b><i></i>The ledger</p>
+      </div>
+      <div class="zero-grid">
+        <div class="zero-digit" aria-hidden="true"><span>0</span></div>
+        <ul class="zero-list" data-zero>
+          <li><h3><span class="sr">Zero </span>dollars a month.</h3><p>Free, and MIT licensed, so it stays that way.</p></li>
+          <li><h3><span class="sr">Zero </span>accounts.</h3><p>No sign-up, no login, no email address.</p></li>
+          <li><h3><span class="sr">Zero </span>servers.</h3><p>There is no backend. Nothing to go down, nothing to breach.</p></li>
+          <li><h3><span class="sr">Zero </span>bytes of audio uploaded.</h3><p>Your voice goes from the microphone to the speech engine and nowhere else.</p></li>
+          <li><h3><span class="sr">Zero </span>models bundled.</h3><p>macOS already has them. SaeIt doesn’t load a second copy into memory.</p></li>
+          <li><h3><span class="sr">Zero </span>lines of networking code.</h3><p>Don’t take our word for it. Run the search yourself.</p></li>
+        </ul>
+      </div>
+      <div class="proof" data-reveal>
+        <div class="term mono" role="img" aria-label="Terminal: searching the source for networking code returns no results.">
+          <p><span>~/sayit</span> grep -rE "URLSession|URLRequest|https?://" Sources/</p>
+          <p><span>~/sayit</span> <i class="term-caret"></i></p>
+        </div>
+        <p class="proof-note">That is the whole output. The app has no code that talks to a network. The one download in the entire setup is Apple’s speech model for your language, and macOS fetches that itself.</p>
+      </div>
+    </section>
+
+    <!-- 07 ─ Download -->
+    <section class="get" id="get" data-theme="peri" data-index="07" data-name="Download">
+      <p class="tag" data-reveal><b>07</b><i></i>Download</p>
+      <h2 class="get-title" data-lines><span class="ln"><span>Say it.</span></span></h2>
+      <div class="get-grid">
+        <div class="get-pitch" data-reveal>
+          <p>Free today and free in ten years. It is MIT licensed, so nobody gets to change their mind.</p>
+          <div class="get-actions">
+            <a class="btn btn-ink" href="https://github.com/ishanaudichya/sayit/releases/tag/v0.4.0-beta.1">Download for Mac
+              <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6"/></svg>
+            </a>
+            <a class="textlink" href="https://github.com/ishanaudichya/sayit">Star it on GitHub</a>
+          </div>
+          <dl class="specs mono">
+            <div><dt>Needs</dt><dd>macOS 26, Apple silicon</dd></div>
+            <div><dt>Size</dt><dd>2.3 MB</dd></div>
+            <div><dt>Price</dt><dd>$0</dd></div>
+            <div><dt>License</dt><dd>MIT</dd></div>
+          </dl>
+        </div>
+        <div class="build" data-reveal style="--i:1">
+          <div class="build-top mono"><span>Or build it yourself</span><button type="button" data-copy>Copy</button></div>
+          <pre class="mono" data-build><code>git clone https://github.com/ishanaudichya/sayit &amp;&amp; cd sayit
+xcodegen generate
+xcodebuild -project SaeIt.xcodeproj -scheme SaeIt \
+  -configuration Debug -derivedDataPath build build
+open build/Build/Products/Debug/SaeIt.app</code></pre>
+        </div>
+      </div>
+      <p class="fine">macOS may download Apple’s speech model for your language during setup. Smart formatting is optional and needs Apple Intelligence. Building from source needs Xcode 26 and XcodeGen.</p>
+    </section>
+  </main>
+
+  <footer class="foot" data-foot>
+    <div class="ticker mono" aria-hidden="true">
+      <div class="ticker-track" data-marquee-track data-speed="34">
+        <span>Free forever</span><span>No account</span><span>No servers</span><span>Nothing leaves your Mac</span><span>Hold fn, talk, let go</span><span>Dictation plus an editor</span>
+      </div>
+    </div>
+
+    <div class="foot-top">
+      <p class="foot-say">Stop paying<br>for dictation.</p>
+      <nav class="foot-cols" aria-label="Footer">
+        <div>
+          <h2 class="mono">Get it</h2>
+          <a href="https://github.com/ishanaudichya/sayit/releases/tag/v0.4.0-beta.1">Download for Mac</a>
+          <a href="https://github.com/ishanaudichya/sayit#build-from-source">Build from source</a>
+          <a href="https://github.com/ishanaudichya/sayit/releases">All releases</a>
+        </div>
+        <div>
+          <h2 class="mono">Read it</h2>
+          <a href="https://github.com/ishanaudichya/sayit">Source on GitHub</a>
+          <a href="https://github.com/ishanaudichya/sayit/blob/main/docs/roadmap.md">Roadmap</a>
+          <a href="https://github.com/ishanaudichya/sayit/blob/main/LICENSE">MIT License</a>
+        </div>
+        <div class="foot-live">
+          <h2 class="mono">Right now</h2>
+          <p><span>Uplink</span><b>0 B</b></p>
+          <p><span>Servers</span><b>None exist</b></p>
+          <p><span>Your time</span><b data-clock>--:--</b></p>
+        </div>
+      </nav>
+    </div>
+
+    <div class="foot-word" aria-hidden="true"><canvas data-wordmark></canvas></div>
+
+    <div class="foot-base mono">
+      <span>SaeIt. MIT. Made for the Mac, in Swift.</span>
+      <span class="foot-hint">No cookies. No analytics. Run your cursor through the letters.</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>
