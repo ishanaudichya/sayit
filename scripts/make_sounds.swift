@@ -1,5 +1,5 @@
 #!/usr/bin/env swift
-// Generates SaeIt's UI sound palette into Sources/SayIt/Resources/Sounds/*.wav.
+// Generates SaeIt's UI sound palette into Sources/SaeIt/Resources/Sounds/*.wav.
 // Run from the repo root:
 //   swift scripts/make_sounds.swift
 //
@@ -105,7 +105,7 @@ func normalized(_ samples: [Double], peak: Double) -> [Double] {
 
 // MARK: - The palette
 
-let outputDir = URL(fileURLWithPath: "Sources/SayIt/Resources/Sounds")
+let outputDir = URL(fileURLWithPath: "Sources/SaeIt/Resources/Sounds")
 try FileManager.default.createDirectory(at: outputDir, withIntermediateDirectories: true)
 
 let palette: [(name: String, samples: [Double])] = [

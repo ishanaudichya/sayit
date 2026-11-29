@@ -43,7 +43,7 @@ func drawIcon(px: Int, mark: NSImage) -> NSBitmapImageRep {
 }
 
 let temporaryDirectory = FileManager.default.temporaryDirectory
-    .appendingPathComponent("sayit-icon-\(UUID().uuidString)", isDirectory: true)
+    .appendingPathComponent("saeit-icon-\(UUID().uuidString)", isDirectory: true)
 let iconsetURL = temporaryDirectory.appendingPathComponent("AppIcon.iconset", isDirectory: true)
 try FileManager.default.createDirectory(at: iconsetURL, withIntermediateDirectories: true)
 defer { try? FileManager.default.removeItem(at: temporaryDirectory) }
@@ -68,10 +68,10 @@ for entry in entries {
 
 let process = Process()
 process.executableURL = URL(fileURLWithPath: "/usr/bin/iconutil")
-process.arguments = ["-c", "icns", iconsetURL.path, "-o", "Sources/SayIt/Resources/AppIcon.icns"]
+process.arguments = ["-c", "icns", iconsetURL.path, "-o", "Sources/SaeIt/Resources/AppIcon.icns"]
 try process.run()
 process.waitUntilExit()
 guard process.terminationStatus == 0 else {
     throw NSError(domain: "SaeIt icon generator", code: Int(process.terminationStatus))
 }
-print("wrote Sources/SayIt/Resources/AppIcon.icns")
+print("wrote Sources/SaeIt/Resources/AppIcon.icns")

@@ -2,7 +2,7 @@
 # Local release pipeline — no CI minutes needed. Builds on this Mac, tags,
 # and publishes a GitHub Release with the zipped app.
 #
-#   scripts/release.sh 0.3.0
+#   scripts/release.sh <version>
 #
 # Requires: xcodegen, xcodebuild, gh (authenticated).
 set -euo pipefail
@@ -35,14 +35,15 @@ if security find-identity -v -p codesigning 2>/dev/null | grep -q "Developer ID 
   codesign --force --options runtime --entitlements Config/SaeIt.entitlements -s "$IDENTITY" "$APP"
   # With a Developer ID you should also notarize:
   #   ditto -c -k --keepParent "$APP" notarize.zip
-  #   xcrun notarytool submit notarize.zip --keychain-profile sayit --wait
+  #   xcrun notarytool submit notarize.zip --keychain-profile YOUR_NOTARY_PROFILE --wait
   #   xcrun stapler staple "$APP"
 else
-  echo "    no Developer ID found — ad-hoc signing (users will need to approve the app once)"
+    echo "    no Developer ID found — ad-hoc signing"
   codesign --force --options runtime --entitlements Config/SaeIt.entitlements -s - "$APP"
 fi
 
-ZIP="SaeIt-$VERSION.zip"
+mkdir -p build/releases
+ZIP="build/releases/SaeIt-$VERSION.zip"
 echo "==> Zipping $ZIP"
 ditto -c -k --keepParent "$APP" "$ZIP"
 
@@ -54,16 +55,16 @@ git push
 git push origin "v$VERSION"
 
 echo "==> Creating GitHub release"
-NOTES='## Install
+NOTES="## Install
 
-1. Download `SaeIt-*.zip` below, unzip, and drag **SaeIt.app** to `/Applications`.
-2. First launch: macOS will warn that the app is from an unidentified developer.
-   Go to **System Settings → Privacy & Security** and click **Open Anyway**
-   (or run `xattr -dr com.apple.quarantine /Applications/SaeIt.app` once).
-3. Open SaeIt and follow its setup — mic, Accessibility, and the fn key.
+1. Download **SaeIt-$VERSION.zip**, unzip it, and move **SaeIt.app** to Applications.
+2. Open SaeIt and follow the setup for your macOS version.
 
-Requires macOS 26+ on Apple Silicon. Everything runs on-device.'
+Requires macOS 26 or later on Apple silicon. This build has no Apple notarization.
+
+[Website and demo](https://getsaeit.vercel.app/) · [Install from source](https://github.com/ishanaudichya/saeit#build-from-source)"
 gh release create "v$VERSION" "$ZIP" \
+  --verify-tag \
   --title "SaeIt $VERSION" \
   --notes "$NOTES"
 

@@ -9,7 +9,7 @@ targets:
     type: application
     platform: macOS
     sources:
-      - path: Sources/SayIt
+      - path: Sources/SaeIt
       - path: site/mark.png
         buildPhase: resources
     scheme: {}
@@ -26,6 +26,7 @@ targets:
     settings:
       base:
         PRODUCT_NAME: SaeIt
+        # Keep the original identity for existing preferences and macOS permissions.
         PRODUCT_BUNDLE_IDENTIFIER: dev.ishan.sayit
         MARKETING_VERSION: "0.4.0"
         CURRENT_PROJECT_VERSION: "3"

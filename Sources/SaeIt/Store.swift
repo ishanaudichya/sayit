@@ -52,6 +52,7 @@ final class Store {
 
     private init() {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+        // Keep the existing directory so earlier installs retain their history and dictionary.
         directory = base.appendingPathComponent("SayIt", isDirectory: true)
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         // Seeded from the pre-Store counters so existing numbers carry over.

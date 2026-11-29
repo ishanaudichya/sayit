@@ -32,7 +32,7 @@
   <header class="chrome" data-chrome data-on="ink">
     <a class="brand" href="#top" aria-label="SaeIt, back to top"><i class="mark" aria-hidden="true"></i><span>saeit</span></a>
     <nav aria-label="Main">
-      <a class="chrome-link" href="https://github.com/ishanaudichya/sayit">Source
+      <a class="chrome-link" href="https://github.com/ishanaudichya/saeit">Source
         <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg>
       </a>
       <a class="chrome-cta" href="#get">Download</a>
@@ -79,10 +79,10 @@
       <div class="hero-foot">
         <p class="lede">SaeIt is a voice keyboard for your Mac. Hold <kbd>fn</kbd>, talk, let go. It transcribes with the speech engine built into macOS, then edits what you said, all on-device. Nothing to rent, nothing to upload.</p>
         <div class="hero-actions">
-          <a class="btn" href="https://github.com/ishanaudichya/sayit/releases/tag/v0.4.0-beta.1">Download for Mac
+          <a class="btn" href="https://github.com/ishanaudichya/saeit/releases/tag/v0.4.0-beta.1">Download for Mac
             <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6"/></svg>
           </a>
-          <a class="textlink" href="https://github.com/ishanaudichya/sayit">Read the source</a>
+          <a class="textlink" href="https://github.com/ishanaudichya/saeit">Read the source</a>
         </div>
         <div class="keywrap">
           <span class="mono keyhint">Hold the key to dictate<br>the next headline.</span>
@@ -214,7 +214,7 @@
 
         <div class="stack-copy">
           <p class="tag"><b>03</b><i></i>What’s inside</p>
-          <h2 class="h2 h2-s">The models were already installed.</h2>
+          <h2 class="h2 h2-s">Built into your Mac.</h2>
           <p class="stack-lead">SaeIt ships no speech model and no language model. macOS 26 has both, tuned for the chip in your Mac. We wired them to one key.</p>
           <ol class="layers" data-layers>
             <li data-layer="0">
@@ -394,16 +394,16 @@
           <li><h3><span class="sr">Zero </span>accounts.</h3><p>No sign-up, no login, no email address.</p></li>
           <li><h3><span class="sr">Zero </span>servers.</h3><p>There is no backend. Nothing to go down, nothing to breach.</p></li>
           <li><h3><span class="sr">Zero </span>bytes of audio uploaded.</h3><p>Your voice goes from the microphone to the speech engine and nowhere else.</p></li>
-          <li><h3><span class="sr">Zero </span>models bundled.</h3><p>macOS already has them. SaeIt doesn’t load a second copy into memory.</p></li>
+          <li><h3><span class="sr">Zero </span>models bundled.</h3><p>SaeIt uses the local models provided by macOS.</p></li>
           <li><h3><span class="sr">Zero </span>lines of networking code.</h3><p>Don’t take our word for it. Run the search yourself.</p></li>
         </ul>
       </div>
       <div class="proof" data-reveal>
         <div class="term mono" role="img" aria-label="Terminal: searching the source for networking code returns no results.">
-          <p><span>~/sayit</span> grep -rE "URLSession|URLRequest|https?://" Sources/</p>
-          <p><span>~/sayit</span> <i class="term-caret"></i></p>
+          <p><span>~/saeit</span> grep -rE "URLSession|URLRequest|https?://" Sources/</p>
+          <p><span>~/saeit</span> <i class="term-caret"></i></p>
         </div>
-        <p class="proof-note">That is the whole output. The app has no code that talks to a network. The one download in the entire setup is Apple’s speech model for your language, and macOS fetches that itself.</p>
+        <p class="proof-note">The app has no code that talks to a network. If your language’s speech model is missing, macOS can download it during setup.</p>
       </div>
     </section>
 
@@ -415,10 +415,10 @@
         <div class="get-pitch" data-reveal>
           <p>Free today and free in ten years. It is MIT licensed, so nobody gets to change their mind.</p>
           <div class="get-actions">
-            <a class="btn btn-ink" href="https://github.com/ishanaudichya/sayit/releases/tag/v0.4.0-beta.1">Download for Mac
+            <a class="btn btn-ink" href="https://github.com/ishanaudichya/saeit/releases/tag/v0.4.0-beta.1">Download for Mac
               <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6"/></svg>
             </a>
-            <a class="textlink" href="https://github.com/ishanaudichya/sayit">Star it on GitHub</a>
+            <a class="textlink" href="https://github.com/ishanaudichya/saeit">Star it on GitHub</a>
           </div>
           <dl class="specs mono">
             <div><dt>Needs</dt><dd>macOS 26, Apple silicon</dd></div>
@@ -429,14 +429,14 @@
         </div>
         <div class="build" data-reveal style="--i:1">
           <div class="build-top mono"><span>Or build it yourself</span><button type="button" data-copy>Copy</button></div>
-          <pre class="mono" data-build><code>git clone https://github.com/ishanaudichya/sayit &amp;&amp; cd sayit
+          <pre class="mono" data-build><code>git clone https://github.com/ishanaudichya/saeit &amp;&amp; cd saeit
 xcodegen generate
 xcodebuild -project SaeIt.xcodeproj -scheme SaeIt \
   -configuration Debug -derivedDataPath build build
 open build/Build/Products/Debug/SaeIt.app</code></pre>
         </div>
       </div>
-      <p class="fine">macOS may download Apple’s speech model for your language during setup. Smart formatting is optional and needs Apple Intelligence. Building from source needs Xcode 26 and XcodeGen.</p>
+      <p class="fine">The current download is 0.4.0 beta 1, an ad-hoc signed preview without Apple notarization. macOS may download a speech model during setup. Optional smart formatting needs Apple Intelligence. Building from source needs Xcode 26 or later and XcodeGen.</p>
     </section>
   </main>
 
@@ -452,15 +452,15 @@ open build/Build/Products/Debug/SaeIt.app</code></pre>
       <nav class="foot-cols" aria-label="Footer">
         <div>
           <h2 class="mono">Get it</h2>
-          <a href="https://github.com/ishanaudichya/sayit/releases/tag/v0.4.0-beta.1">Download for Mac</a>
-          <a href="https://github.com/ishanaudichya/sayit#build-from-source">Build from source</a>
-          <a href="https://github.com/ishanaudichya/sayit/releases">All releases</a>
+          <a href="https://github.com/ishanaudichya/saeit/releases/tag/v0.4.0-beta.1">Download for Mac</a>
+          <a href="https://github.com/ishanaudichya/saeit#build-from-source">Build from source</a>
+          <a href="https://github.com/ishanaudichya/saeit/releases">All releases</a>
         </div>
         <div>
           <h2 class="mono">Read it</h2>
-          <a href="https://github.com/ishanaudichya/sayit">Source on GitHub</a>
-          <a href="https://github.com/ishanaudichya/sayit/blob/main/docs/roadmap.md">Roadmap</a>
-          <a href="https://github.com/ishanaudichya/sayit/blob/main/LICENSE">MIT License</a>
+          <a href="https://github.com/ishanaudichya/saeit">Source on GitHub</a>
+          <a href="https://github.com/ishanaudichya/saeit/blob/main/docs/roadmap.md">Roadmap</a>
+          <a href="https://github.com/ishanaudichya/saeit/blob/main/LICENSE">MIT License</a>
         </div>
         <div class="foot-live">
           <h2 class="mono">Right now</h2>
